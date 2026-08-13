@@ -95,3 +95,16 @@ canonical outage a total outage. Bounded and legible is the honest middle.
 SPEC.md    the specification
 README.md  this file
 ```
+
+---
+
+## License
+
+AGPL-3.0-or-later. See [`LICENSE`](LICENSE).
+
+Copyleft is load-bearing here rather than incidental: Depot is the surface a user
+reaches when they want CIRIS artifacts *without* trusting a provider. A modified
+Depot that quietly widens its trust policy — or drops the staleness ceiling, or
+holds the anti-rollback pin in memory — looks identical from outside and defeats
+the entire point. AGPL means anyone running one has to be able to say what they
+changed.
