@@ -16,7 +16,7 @@ sources of truth.
 
 **Draft spec, no implementation.** See [`SPEC.md`](SPEC.md).
 
-Two upstream dependencies are filed and unresolved:
+Three upstream dependencies are filed and unresolved:
 
 - **CIRISPersist#662** — remote form of `is_load_bearing`, evaluated for a
   caller-supplied root policy
