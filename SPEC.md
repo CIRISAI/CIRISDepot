@@ -333,8 +333,56 @@ is an index-shaped projection part of the manifest format?
 
 Stable download URLs shaped for existing installer scripts and `curl` flows.
 
-`[OPEN]` URL grammar, and how §3.3's cross-root naming decision appears in the
-path.
+### 7.3 URL grammar is CEWP's, not Depot's
+
+`[BLOCKED]` **CEWP#5** — the CEWP URI/URL standard.
+
+Depot does **not** define URL grammar. A URI scheme for CEWP identities is a
+platform concern, and if the first consumer invents it, every later consumer
+inherits a grammar shaped by that consumer's accidents — the same argument as §2
+(build on the substrate, do not re-implement it).
+
+What Depot contributes is the forcing constraint and a starting position, both
+now recorded on CEWP#5:
+
+**The constraint.** `pip --index-url` takes exactly one URL — no negotiation, no
+interactive choice — and so does `curl` in an installer script. Therefore **the
+trust root must be expressible in the path.** Any design where the root is
+implied by policy order is unusable, because the caller cannot express which root
+they meant. Policy order decides which roots Depot serves *at all*; it cannot
+decide which one a request resolves under.
+
+**The expected shape**, pending the standard:
+
+```
+/r/<root>/simple/<project>/      PEP 503 index, per root
+/r/<root>/artifact/<sha256>      content-addressed
+```
+
+where `<root>` is a destination hash, or a policy-scoped alias that resolves to
+one. Hashes are the names; aliases are conveniences scoped to a policy, never
+global — CEWP#5 has the reasoning (Zooko, and why a name authority over roots
+would be a trust root above the trust roots).
+
+**What Depot must do regardless of how the grammar lands:**
+
+- Serve the resolved **root hash in the response** for any alias-bearing request,
+  so a caller can pin the hash and stop trusting the alias.
+- **Refuse an ambiguous alias** rather than resolve it, if two roots in the
+  policy claim the same name — naming both, so the operator can disambiguate.
+  Refusing to choose beats choosing silently.
+- Put the root in the **artifact** URL as well as the index URL. An artifact URL
+  harvested from an index must be verifiable standalone.
+
+### 7.4 The trusted-root listing (§3.3's "offer a choice")
+
+Depot publishes its own policy as a first-class read — a page and a JSON
+endpoint — listing every root it will serve, with hash, any attested aliases, and
+who co-signed those attestations. This is the surface from which a user copies
+the URL they want.
+
+It is **descriptive, not authoritative**: Depot is publishing what it was
+compiled with, and every claim on it is verifiable against the roots themselves.
 
 ---
 
@@ -360,13 +408,13 @@ distinction earns its cost.
 ## 9. Open questions, consolidated
 
 1. Multi-root policy semantics (§3.3) — highest priority.
-2. Cross-root name collisions (§3.3, §7.2).
+2. Cross-root name collisions — **CEWP#5**, not decided here (§3.3, §7.3).
 3. Thin/wasm compilation of the substrate (§2.1) — **raise to CIRISServer, do
    not work around.**
 4. Pin reset for legitimate root rotation (§6.2).
 5. Staleness ceiling value, and whether non-artifact surfaces share it (§6.3).
 6. Simple-index synthesised vs native (§7.1).
-7. URL grammar (§7.2).
+7. URL grammar — **CEWP#5**, not decided here (§7.3).
 8. Root revocation and rotation generally.
 
 ## 10. Upstream dependencies
@@ -375,4 +423,5 @@ distinction earns its cost.
 |---|---|
 | CIRISPersist#662 | Remote `is_load_bearing` for a caller-supplied root policy |
 | CIRISEdge#469 | Receive-axis carriage by purpose |
+| CEWP#5 | The URI/URL standard — root-in-path, alias scoping, artifact addressing. Note: CEWP is ~7 weeks behind the running substrate (persist v11.5.0 → v30.11.0, CC 0.4 → CC 1.0-RC2), so a standard drafted against its current model would likely encode a root as a KEY rather than a FAMILY and have no way to express effective-vs-stored validity. Both are already wrong at the substrate. |
 | CIRISServer *(unfiled)* | Role-checking artifact verifier (§3.2 gap) — file when the above settle; the consumer should not fix the contract |

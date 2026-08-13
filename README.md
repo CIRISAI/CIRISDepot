@@ -22,6 +22,11 @@ Two upstream dependencies are filed and unresolved:
   caller-supplied root policy
 - **CIRISEdge#469** — the wire carriage: receive-axis by *purpose* rather than
   *subject*
+- **CEWP#5** — the URI/URL standard. Depot does not define URL grammar; that is a
+  platform concern, and a scheme invented by the first consumer bakes in that
+  consumer's accidents. Depot contributes the forcing constraint
+  (`pip --index-url` takes exactly one URL, so the trust root must be in the
+  path) and a starting position.
 
 Holding for the next verify / persist / edge cut.
 
